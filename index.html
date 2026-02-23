@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bahasa Flashcards">
+    <title>Bahasa Flashcards</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 8px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        select, button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: #333;
+            box-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border: 0.5px solid rgba(255, 255, 255, 0.6);
+        }
+
+        select:hover, button:hover {
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            transform: translateY(-1px);
+        }
+
+        select:active, button:active {
+            transform: translateY(0);
+            box-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.1),
+                inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23333' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .btn-primary {
+            background: rgba(60, 60, 67, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: white;
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: rgba(60, 60, 67, 0.7);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: rgba(60, 60, 67, 0.9);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+        }
+
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .flashcard {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px 40px 60px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .flashcard:hover .flip-icon {
+            opacity: 0.6 !important;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .topic-badge {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mastery-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mastery-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .mastery-dot.active {
+            background: #4ade80;
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+        }
+
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .main-word {
+            font-size: 56px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 16px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            line-height: 1.2;
+        }
+
+        .word-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .language-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+        }
+
+        .instruction-text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 20px;
+        }
+
+        .grade-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .grade-btn {
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            border: 0.5px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .grade-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: rgba(255, 255, 255, 0.7);
+            transform: translateY(-1px);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .grade-btn:active {
+            transform: translateY(0);
+            box-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.1),
+                inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .grade-btn.bad {
+            background: rgba(239, 68, 68, 0.5);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .grade-btn.bad:hover {
+            background: rgba(239, 68, 68, 0.6);
+        }
+
+        .grade-btn.ok {
+            background: rgba(251, 191, 36, 0.5);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .grade-btn.ok:hover {
+            background: rgba(251, 191, 36, 0.6);
+        }
+
+        .grade-btn.good {
+            background: rgba(34, 197, 94, 0.5);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .grade-btn.good:hover {
+            background: rgba(34, 197, 94, 0.6);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: visible;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            overflow: visible;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.8);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .panel-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            opacity: 0.8;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 51;
+            display: none;
+        }
+
+        .search-dropdown.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .search-result-main {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.9);
+            margin-bottom: 4px;
+        }
+
+        .search-result-sub {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.6);
+        }
+
+        .search-result-topic {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 8px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 8px;
+            margin-left: 8px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .search-no-results {
+            padding: 16px;
+            text-align: center;
+            color: rgba(0, 0, 0, 0.5);
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .stat-item[data-stat="total"] {
+            background: rgba(148, 163, 184, 0.5);
+        }
+
+        .stat-item[data-stat="total"]:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+
+        .stat-item[data-stat="unknown"] {
+            background: rgba(239, 68, 68, 0.4);
+        }
+
+        .stat-item[data-stat="unknown"]:hover {
+            background: rgba(239, 68, 68, 0.6);
+        }
+
+        .stat-item[data-stat="learning"] {
+            background: rgba(251, 191, 36, 0.4);
+        }
+
+        .stat-item[data-stat="learning"]:hover {
+            background: rgba(251, 191, 36, 0.6);
+        }
+
+        .stat-item[data-stat="known"] {
+            background: rgba(34, 197, 94, 0.4);
+        }
+
+        .stat-item[data-stat="known"]:hover {
+            background: rgba(34, 197, 94, 0.6);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            display: block;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: white;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.7);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 32px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #667eea;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: rgba(0, 0, 0, 0.8);
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-list-item {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card-list-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+
+        .card-list-item-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.8);
+        }
+
+        .card-list-item-topic {
+            font-size: 11px;
+            color: rgba(0, 0, 0, 0.5);
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Datalist dropdown styling */
+        datalist {
+            display: block;
+            position: absolute;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Style for datalist options - browser specific */
+        input[list]::-webkit-list-button {
+            color: #333;
+        }
+
+        input[list]::-webkit-calendar-picker-indicator {
+            color: #333;
+        }
+
+        /* Force dark text in datalist options */
+        option {
+            color: #333 !important;
+            background: white !important;
+            padding: 8px 12px;
+            font-size: 16px;
+        }
+
+        option:hover {
+            background: rgba(102, 126, 234, 0.1) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                Bahasa Flashcards
+            </div>
+            <div class="description">Master Indonesian with spaced repetition</div>
+            <div class="controls">
+                <div class="control-group">
+                    <label class="control-label">Topic:</label>
+                    <select id="topicFilter">
+                        <option value="all">All Topics</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Status:</label>
+                    <select id="statusFilter">
+                        <option value="all">All Cards</option>
+                        <option value="unknown">Unknown</option>
+                        <option value="learning">Learning</option>
+                        <option value="known">Known</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Direction:</label>
+                    <select id="directionSelect">
+                        <option value="eng-idn">English → Bahasa</option>
+                        <option value="idn-eng">Bahasa → English</option>
+                    </select>
+                </div>
+                <button class="btn-secondary" id="nextBtn">
+                    <svg style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                    Next Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="card-container">
+            <div class="flashcard" id="flashcard">
+                <div class="card-header">
+                    <div class="topic-badge" id="topicBadge">Topic</div>
+                    <div class="mastery-dots">
+                        <div class="mastery-dot"></div>
+                        <div class="mastery-dot"></div>
+                        <div class="mastery-dot"></div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="flip-icon" style="position: absolute; bottom: 20px; right: 20px; opacity: 0.3; transition: opacity 0.3s;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 2v6h-6"></path>
+                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                            <path d="M3 22v-6h6"></path>
+                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                        </svg>
+                    </div>
+                    <div class="word-glow"></div>
+                    <div class="main-word" id="mainWord">Loading...</div>
+                    <div class="language-label" id="languageLabel">Bahasa Indonesia</div>
+                    <div class="instruction-text">Click to flip or press Space</div>
+                </div>
+            </div>
+            <div class="grade-buttons" id="gradeButtons">
+                <button class="grade-btn bad" data-grade="0">Didn't Know</button>
+                <button class="grade-btn ok" data-grade="1">Almost</button>
+                <button class="grade-btn good" data-grade="2">Knew It</button>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="panel" style="position: relative; overflow: visible; z-index: 50;">
+                <div class="panel-title">
+                    <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    Search
+                </div>
+                <div style="position: relative;">
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search cards..." autocomplete="off">
+                    <div class="search-dropdown" id="searchDropdown"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <button class="btn-primary btn-full" id="openAddCardModal" style="margin-bottom: 12px;">
+                    <svg class="panel-icon" style="display: inline-block; vertical-align: middle; margin-right: 8px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    Add New Card
+                </button>
+                <button class="btn-secondary btn-full" id="openEditCardModal">
+                    <svg class="panel-icon" style="display: inline-block; vertical-align: middle; margin-right: 8px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Edit Current Card
+                </button>
+            </div>
+
+            <div class="panel" style="position: relative; z-index: 1;">
+                <div class="panel-title">
+                    <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    Statistics
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item" data-stat="total">
+                        <span class="stat-value" id="statTotal">0</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                    <div class="stat-item" data-stat="unknown">
+                        <span class="stat-value" id="statUnknown">0</span>
+                        <span class="stat-label">Unknown</span>
+                    </div>
+                    <div class="stat-item" data-stat="learning">
+                        <span class="stat-value" id="statLearning">0</span>
+                        <span class="stat-label">Learning</span>
+                    </div>
+                    <div class="stat-item" data-stat="known">
+                        <span class="stat-value" id="statKnown">0</span>
+                        <span class="stat-label">Known</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title" style="font-size: 14px; margin-bottom: 12px; color: rgba(0, 0, 0, 0.6);">Data Management</div>
+                <button class="btn-secondary btn-full" id="exportBtn" style="margin-bottom: 8px;">
+                    <svg style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export Data
+                </button>
+                <button class="btn-secondary btn-full" id="importBtn">
+                    <svg style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Import Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Cards</div>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="card-list" id="modalCardList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addCardModalOverlay">
+        <div class="modal" style="max-width: 1200px;">
+            <div class="modal-header">
+                <div class="modal-title" style="font-size: 32px;">
+                    <svg style="width: 32px; height: 32px; display: inline-block; vertical-align: middle; margin-right: 12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    New Card
+                </div>
+                <button class="close-btn" id="closeAddCardModal" style="font-size: 36px; width: 40px; height: 40px;">&times;</button>
+            </div>
+            <div style="margin-top: 28px;">
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label class="form-label" style="font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(0, 0, 0, 0.6);">Bahasa Indonesia</label>
+                    <input type="text" class="form-input" id="addIdn" placeholder="e.g., Selamat pagi" style="font-size: 22px; padding: 16px; font-weight: 600;">
+                </div>
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label class="form-label" style="font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(0, 0, 0, 0.6);">English</label>
+                    <input type="text" class="form-input" id="addEng" placeholder="e.g., Good morning" style="font-size: 22px; padding: 16px; font-weight: 600;">
+                </div>
+                <div class="form-group" style="margin-bottom: 24px; position: relative;">
+                    <label class="form-label" style="font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(0, 0, 0, 0.6);">Topic <span style="font-size: 12px; font-weight: 400; color: rgba(0, 0, 0, 0.4);">(type to see existing topics)</span></label>
+                    <input type="text" class="form-input" id="addTopic" placeholder="Start typing to see existing topics..." style="font-size: 22px; padding: 16px; font-weight: 600; background: white; color: #333;" autocomplete="off">
+                    <div class="topic-dropdown" id="addTopicDropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: rgba(60, 60, 67, 0.95); backdrop-filter: blur(20px); border-radius: 12px; margin-top: 8px; max-height: 200px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); z-index: 1000;"></div>
+                </div>
+                <button class="btn-primary btn-full" id="addCardBtn" style="padding: 18px; font-size: 20px; margin-top: 12px; font-weight: 700;">Add Card</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editCardModalOverlay">
+        <div class="modal" style="max-width: 1200px;">
+            <div class="modal-header">
+                <div class="modal-title" style="font-size: 32px;">
+                    <svg style="width: 32px; height: 32px; display: inline-block; vertical-align: middle; margin-right: 12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Edit Card
+                </div>
+                <button class="close-btn" id="closeEditCardModal" style="font-size: 36px; width: 40px; height: 40px;">&times;</button>
+            </div>
+            <div style="margin-top: 28px;">
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label class="form-label" style="font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(0, 0, 0, 0.6);">Bahasa Indonesia</label>
+                    <input type="text" class="form-input" id="editIdn" style="font-size: 22px; padding: 16px; font-weight: 600;">
+                </div>
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label class="form-label" style="font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(0, 0, 0, 0.6);">English</label>
+                    <input type="text" class="form-input" id="editEng" style="font-size: 22px; padding: 16px; font-weight: 600;">
+                </div>
+                <div class="form-group" style="margin-bottom: 24px; position: relative;">
+                    <label class="form-label" style="font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(0, 0, 0, 0.6);">Topic <span style="font-size: 12px; font-weight: 400; color: rgba(0, 0, 0, 0.4);">(type to see existing topics)</span></label>
+                    <input type="text" class="form-input" id="editTopic" style="font-size: 22px; padding: 16px; font-weight: 600; background: white; color: #333;" autocomplete="off">
+                    <div class="topic-dropdown" id="editTopicDropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: rgba(60, 60, 67, 0.95); backdrop-filter: blur(20px); border-radius: 12px; margin-top: 8px; max-height: 200px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); z-index: 1000;"></div>
+                </div>
+                <button class="btn-primary btn-full" id="saveEditBtn" style="padding: 18px; font-size: 20px; margin-top: 12px; font-weight: 700;">Save Changes</button>
+                <button class="btn-secondary btn-full" id="resetEditBtn" style="padding: 18px; font-size: 20px; margin-top: 12px; font-weight: 700;">Reset to Original</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFile" accept=".json" style="display: none;">
+
+    <datalist id="topicSuggestions"></datalist>
+
+    <script>
+        const BASE_VOCAB = [
+            // Numbers - basic 1-10
+            {id: 'num-1', topic: 'Numbers', idn: 'satu', eng: 'one'},
+            {id: 'num-2', topic: 'Numbers', idn: 'dua', eng: 'two'},
+            {id: 'num-3', topic: 'Numbers', idn: 'tiga', eng: 'three'},
+            {id: 'num-4', topic: 'Numbers', idn: 'empat', eng: 'four'},
+            {id: 'num-5', topic: 'Numbers', idn: 'lima', eng: 'five'},
+            {id: 'num-6', topic: 'Numbers', idn: 'enam', eng: 'six'},
+            {id: 'num-7', topic: 'Numbers', idn: 'tujuh', eng: 'seven'},
+            {id: 'num-8', topic: 'Numbers', idn: 'delapan', eng: 'eight'},
+            {id: 'num-9', topic: 'Numbers', idn: 'sembilan', eng: 'nine'},
+            {id: 'num-10', topic: 'Numbers', idn: 'sepuluh', eng: 'ten'},
+            // Numbers - teens and tens
+            {id: 'num-11', topic: 'Numbers', idn: 'sebelas', eng: 'eleven'},
+            {id: 'num-12', topic: 'Numbers', idn: 'dua belas', eng: 'twelve'},
+            {id: 'num-13', topic: 'Numbers', idn: 'tiga belas', eng: 'thirteen'},
+            {id: 'num-teens-root', topic: 'Numbers', idn: 'belas', eng: '…teen (11–19)'},
+            {id: 'num-20', topic: 'Numbers', idn: 'dua puluh', eng: 'twenty'},
+            {id: 'num-21', topic: 'Numbers', idn: 'dua puluh satu', eng: 'twenty one'},
+            {id: 'num-30', topic: 'Numbers', idn: 'tiga puluh', eng: 'thirty'},
+            {id: 'num-40', topic: 'Numbers', idn: 'empat puluh', eng: 'forty'},
+            {id: 'num-50', topic: 'Numbers', idn: 'lima puluh', eng: 'fifty'},
+            {id: 'num-puluh-root', topic: 'Numbers', idn: 'puluh', eng: '…ty (20–90)'},
+            // Numbers - hundreds & thousands
+            {id: 'num-100', topic: 'Numbers', idn: 'seratus', eng: 'one hundred'},
+            {id: 'num-101', topic: 'Numbers', idn: 'seratus satu', eng: 'one hundred and one'},
+            {id: 'num-110', topic: 'Numbers', idn: 'seratus sepuluh', eng: 'one hundred and ten'},
+            {id: 'num-151', topic: 'Numbers', idn: 'seratus lima puluh satu', eng: 'one hundred fifty one'},
+            {id: 'num-200', topic: 'Numbers', idn: 'dua ratus', eng: 'two hundred'},
+            {id: 'num-373', topic: 'Numbers', idn: 'tiga ratus tujuh puluh tiga', eng: 'three hundred seventy three'},
+            {id: 'num-1000', topic: 'Numbers', idn: 'seribu', eng: 'one thousand'},
+            {id: 'num-2000', topic: 'Numbers', idn: 'dua ribu', eng: 'two thousand'},
+            {id: 'num-10k', topic: 'Numbers', idn: 'sepuluh ribu', eng: 'ten thousand'},
+            {id: 'num-20k', topic: 'Numbers', idn: 'dua puluh ribu', eng: 'twenty thousand'},
+            {id: 'num-50k', topic: 'Numbers', idn: 'lima puluh ribu', eng: 'fifty thousand'},
+            {id: 'num-100k', topic: 'Numbers', idn: 'seratus ribu', eng: 'one hundred thousand'},
+            {id: 'num-500k', topic: 'Numbers', idn: 'lima ratus ribu', eng: 'five hundred thousand'},
+            {id: 'num-1m', topic: 'Numbers', idn: 'satu juta', eng: 'one million'},
+            {id: 'num-ribu-root', topic: 'Numbers', idn: 'ribu', eng: 'thousand (1.000)'},
+            // Colours
+            {id: 'col-grey', topic: 'Colours', idn: 'abu-abu', eng: 'grey'},
+            {id: 'col-blue', topic: 'Colours', idn: 'biru', eng: 'blue'},
+            {id: 'col-brown', topic: 'Colours', idn: 'coklat', eng: 'brown'},
+            {id: 'col-green', topic: 'Colours', idn: 'hijau', eng: 'green'},
+            {id: 'col-black', topic: 'Colours', idn: 'hitam', eng: 'black'},
+            {id: 'col-yellow', topic: 'Colours', idn: 'kuning', eng: 'yellow'},
+            {id: 'col-red', topic: 'Colours', idn: 'merah', eng: 'red'},
+            {id: 'col-pink', topic: 'Colours', idn: 'merah muda', eng: 'pink'},
+            {id: 'col-orange', topic: 'Colours', idn: 'oranye', eng: 'orange'},
+            {id: 'col-white', topic: 'Colours', idn: 'putih', eng: 'white'},
+            {id: 'col-purple', topic: 'Colours', idn: 'ungu', eng: 'purple'},
+            {id: 'col-word', topic: 'Colours', idn: 'warna', eng: 'colour'},
+            {id: 'col-phrase1', topic: 'Colours', idn: 'apa warna?', eng: 'which colour?'},
+            {id: 'col-phrase2', topic: 'Colours', idn: 'kaos saya hitam', eng: 'the t-shirt is black'},
+            {id: 'col-phrase3', topic: 'Colours', idn: 'warna kecil putih dan hitam', eng: "Kecil's colour is white and black"},
+            // Days of week
+            {id: 'day-mon', topic: 'Days', idn: 'Senin', eng: 'Monday'},
+            {id: 'day-tue', topic: 'Days', idn: 'Selasa', eng: 'Tuesday'},
+            {id: 'day-wed', topic: 'Days', idn: 'Rabu', eng: 'Wednesday'},
+            {id: 'day-thu', topic: 'Days', idn: 'Kamis', eng: 'Thursday'},
+            {id: 'day-fri', topic: 'Days', idn: 'Jumat', eng: 'Friday'},
+            {id: 'day-sat', topic: 'Days', idn: 'Sabtu', eng: 'Saturday'},
+            {id: 'day-sun', topic: 'Days', idn: 'Minggu', eng: 'Sunday (also: week)'},
+            {id: 'day-see-next-tue', topic: 'Days', idn: 'Sampai jumpa Selasa depan', eng: 'See you next Tuesday'},
+            {id: 'day-see-tue', topic: 'Days', idn: 'Sampai jumpa hari Selasa', eng: 'See you Tuesday'},
+            // Time
+            {id: 'time-hari', topic: 'Time', idn: 'hari', eng: 'day'},
+            {id: 'time-today', topic: 'Time', idn: 'hari ini', eng: 'today'},
+            {id: 'time-tomorrow', topic: 'Time', idn: 'besok', eng: 'tomorrow'},
+            {id: 'time-day-after', topic: 'Time', idn: 'lusa', eng: 'day after tomorrow'},
+            {id: 'time-yesterday', topic: 'Time', idn: 'kemarin', eng: 'yesterday'},
+            {id: 'time-week', topic: 'Time', idn: 'minggu', eng: 'week'},
+            {id: 'time-nextweek', topic: 'Time', idn: 'minggu depan', eng: 'next week'},
+            {id: 'time-thisweek', topic: 'Time', idn: 'minggu ini', eng: 'this week'},
+            {id: 'time-lastweek', topic: 'Time', idn: 'minggu lalu / kemarin', eng: 'last week'},
+            {id: 'time-month', topic: 'Time', idn: 'bulan', eng: 'month / moon'},
+            {id: 'time-year', topic: 'Time', idn: 'tahun', eng: 'year'},
+            {id: 'time-now', topic: 'Time', idn: 'sekarang', eng: 'now'},
+            {id: 'time-later', topic: 'Time', idn: 'nanti', eng: 'later'},
+            {id: 'time-last-night', topic: 'Time', idn: 'kemarin malam', eng: 'last night'},
+            {id: 'time-justnow', topic: 'Time', idn: 'baru saja', eng: 'just now'},
+            {id: 'time-forever', topic: 'Time', idn: 'selamanya', eng: 'forever'},
+            {id: 'time-never', topic: 'Time', idn: 'tidak pernah', eng: 'never'},
+            {id: 'time-whichday', topic: 'Time', idn: 'Hari apa?', eng: 'Which day?'},
+            {id: 'tod-jam', topic: 'Time', idn: 'jam', eng: 'hour / o\'clock / watch / time'},
+            {id: 'tod-min', topic: 'Time', idn: 'menit', eng: 'minute'},
+            {id: 'tod-sec', topic: 'Time', idn: 'detik', eng: 'second'},
+            {id: 'tod-what-time', topic: 'Time', idn: 'Jam berapa sekarang?', eng: 'What time is it?'},
+            {id: 'tod-now-1150', topic: 'Time', idn: 'Sekarang jam sebelas lima puluh', eng: 'It is 11:50'},
+            // Greetings
+            {id: 'gr-pagi', topic: 'Greetings', idn: 'Selamat pagi', eng: 'Good morning (05–11)'},
+            {id: 'gr-siang', topic: 'Greetings', idn: 'Selamat siang', eng: 'Good afternoon (11–15)'},
+            {id: 'gr-sore', topic: 'Greetings', idn: 'Selamat sore', eng: 'Good afternoon (15–18)'},
+            {id: 'gr-malam', topic: 'Greetings', idn: 'Selamat malam', eng: 'Good evening (18–late)'},
+            {id: 'gr-sleep', topic: 'Greetings', idn: 'Selamat tidur', eng: 'Good night (go to sleep)'},
+            {id: 'gr-safe-travels', topic: 'Greetings', idn: 'Selamat jalan', eng: 'Safe travels / journey'},
+            {id: 'gr-howisit', topic: 'Greetings', idn: 'Apa kabar?', eng: 'How are you?'},
+            {id: 'gr-fine', topic: 'Greetings', idn: 'Baik-baik saja', eng: 'I am fine'},
+            {id: 'gr-thanks', topic: 'Greetings', idn: 'Terima kasih', eng: 'Thank you'},
+            {id: 'gr-welcome', topic: 'Greetings', idn: 'Sama-sama', eng: 'You are welcome'},
+            {id: 'gr-sorry', topic: 'Greetings', idn: 'Maaf', eng: 'Sorry'},
+            {id: 'gr-excuse', topic: 'Greetings', idn: 'Permisi', eng: 'Excuse me'},
+            {id: 'gr-seeyou', topic: 'Greetings', idn: 'Sampai jumpa', eng: 'See you later'},
+            {id: 'gr-goodbye', topic: 'Greetings', idn: 'selamat tinggal', eng: 'Goodbye'},
+            {id: 'gr-have-nice-day', topic: 'Greetings', idn: 'semoga harimu menyenangkan', eng: 'Have a nice day.'},
+            // Pronouns
+            {id: 'pro-saya', topic: 'Pronouns', idn: 'saya', eng: 'I'},
+            {id: 'pro-kamu', topic: 'Pronouns', idn: 'kamu', eng: 'you (singular)'},
+            {id: 'pro-dia', topic: 'Pronouns', idn: 'dia', eng: 'he / she (no gender)'},
+            {id: 'pro-kita-kami', topic: 'Pronouns', idn: 'kita / kami', eng: 'we'},
+            {id: 'pro-kalian', topic: 'Pronouns', idn: 'kalian', eng: 'you (plural, speaker not included)'},
+            {id: 'pro-mereka', topic: 'Pronouns', idn: 'mereka', eng: 'they (speaker not included)'},
+            // W-questions
+            {id: 'w-apa', topic: 'W-questions', idn: 'Apa', eng: 'What?'},
+            {id: 'w-siapa', topic: 'W-questions', idn: 'Siapa', eng: 'Who?'},
+            {id: 'w-dimana', topic: 'W-questions', idn: 'Di mana', eng: 'Where?'},
+            {id: 'w-kapan', topic: 'W-questions', idn: 'Kapan', eng: 'When?'},
+            {id: 'w-mengapa', topic: 'W-questions', idn: 'Mengapa / kenapa', eng: 'Why?'},
+            {id: 'w-yang-mana', topic: 'W-questions', idn: 'Yang mana', eng: 'Which?'},
+            {id: 'w-bagaimana', topic: 'W-questions', idn: 'Bagaimana / gimana', eng: 'How?'},
+            {id: 'w-berapa', topic: 'W-questions', idn: 'Berapa', eng: 'How much?'},
+            {id: 'w-berapa-banyak', topic: 'W-questions', idn: 'Berapa banyak', eng: 'How many?'},
+            // First Conversation
+            {id: 'fc-hello', topic: 'First Conversation', idn: 'Halo, apa kabar?', eng: 'Hi, how is it going?'},
+            {id: 'fc-good', topic: 'First Conversation', idn: 'Kabar baik.', eng: 'I\'m good.'},
+            {id: 'fc-and-you', topic: 'First Conversation', idn: 'Dan kamu?', eng: 'And you?'},
+            {id: 'fc-fine-too', topic: 'First Conversation', idn: 'Baik juga.', eng: 'I\'m fine as well.'},
+            {id: 'fc-name-q', topic: 'First Conversation', idn: 'Siapa nama kamu?', eng: 'What is your name?'},
+            {id: 'fc-name-a', topic: 'First Conversation', idn: 'Nama saya Jan.', eng: 'My name is Jan.'},
+            {id: 'fc-from-q', topic: 'First Conversation', idn: 'Dari mana kamu?', eng: 'Where are you from?'},
+            {id: 'fc-from-de', topic: 'First Conversation', idn: 'Saya dari Jerman.', eng: 'I\'m from Germany.'},
+            {id: 'fc-but', topic: 'First Conversation', idn: 'tapi', eng: 'but'},
+            {id: 'fc-live-bali', topic: 'First Conversation', idn: 'tinggal di Bali', eng: 'I live in Bali.'},
+            {id: 'fc-vacation-q', topic: 'First Conversation', idn: 'Kamu liburan di Bali?', eng: 'Are you on vacation in Bali?'},
+            {id: 'fc-no-live-here', topic: 'First Conversation', idn: 'No, saya tinggal di sini.', eng: 'No, I live here.'},
+            {id: 'fc-scooter-broken', topic: 'First Conversation', idn: 'motor saya rusak', eng: 'My scooter is broken.'},
+            {id: 'fc-dog-cute', topic: 'First Conversation', idn: 'anjing saya lucu', eng: 'My dog is cute.'},
+            {id: 'fc-dog-no-bite', topic: 'First Conversation', idn: 'anjing saya tidak menggigit', eng: 'My dog doesn\'t bite.'},
+            {id: 'fc-what-else', topic: 'First Conversation', idn: 'apa lagi?', eng: 'what else?'},
+            {id: 'fc-nakal-galak', topic: 'First Conversation', idn: 'nakal / galak', eng: 'naughty / mean'},
+            {id: 'fc-bule-gila', topic: 'First Conversation', idn: 'bule gila', eng: 'crazy bule'},
+            {id: 'fc-how-long-bali-q', topic: 'First Conversation', idn: 'Berapa lama tinggal di Bali?', eng: 'For how long have you been living in Bali?'},
+            {id: 'fc-how-long-bali-a', topic: 'First Conversation', idn: 'Saya tinggal di Bali dua tahun.', eng: 'I live in Bali for two years.'},
+            {id: 'fc-like-living-q', topic: 'First Conversation', idn: 'Kamu suka tinggal di Bali?', eng: 'How do you like living in Bali?'},
+            {id: 'fc-like-a-lot', topic: 'First Conversation', idn: 'Saya suka sekali…', eng: 'I like it a lot...'},
+            {id: 'fc-spicy-food', topic: 'First Conversation', idn: '... makanan pedas', eng: '... spicy food'},
+            {id: 'fc-work-q', topic: 'First Conversation', idn: 'Kamu kerja apa?', eng: 'What do you work?'},
+            {id: 'fc-work-a', topic: 'First Conversation', idn: 'Saya kerja…', eng: 'I work as...'},
+            {id: 'fc-married-q', topic: 'First Conversation', idn: 'Sudah menikah?', eng: 'Are you married?'},
+            {id: 'fc-wife-where', topic: 'First Conversation', idn: 'Di mana istri kamu?', eng: 'Where is your wife?'},
+            {id: 'fc-sorry-dont-understand', topic: 'First Conversation', idn: 'Maaf, saya belum mengerti.', eng: 'Sorry, I don\'t understand yet.'},
+            {id: 'fc-slowly-learning', topic: 'First Conversation', idn: 'Pelan, pelan, saya baru belajar Bahasa Indonesia.', eng: 'Slowly, slowly, I\'m just learning Indonesian.'},
+            {id: 'fc-i-want-to-ask', topic: 'First Conversation', idn: 'Saya mau tanya…', eng: 'I want to ask...'},
+            {id: 'fc-i-dont-know', topic: 'First Conversation', idn: 'Saya tidak tahu', eng: 'I don\'t know'},
+            {id: 'fc-i-have-appointment', topic: 'First Conversation', idn: 'Aku punya janji', eng: 'I have an appointment'},
+            {id: 'fc-today-11-at-my-house', topic: 'First Conversation', idn: 'Hari ini jam 11 di rumahku?', eng: 'Today at 11 at my house?'},
+            // Food
+            {id: 'food-rice', topic: 'Food', idn: 'Nasi', eng: 'Rice'},
+            {id: 'food-water', topic: 'Food', idn: 'Air', eng: 'Water'},
+            {id: 'food-makanan', topic: 'Food', idn: 'Makanan', eng: 'Food'},
+            {id: 'food-minuman', topic: 'Food', idn: 'Minuman', eng: 'Drink'},
+            {id: 'food-bread', topic: 'Food', idn: 'Roti', eng: 'Bread'},
+            {id: 'food-fruit', topic: 'Food', idn: 'Buah', eng: 'Fruit'},
+            {id: 'food-vegetable', topic: 'Food', idn: 'Sayur', eng: 'Vegetable'},
+            {id: 'food-babi', topic: 'Food', idn: 'babi guling', eng: 'pork / suckling pig'},
+            {id: 'food-ayam', topic: 'Food', idn: 'ayam', eng: 'chicken'},
+            {id: 'food-i-dont-eat', topic: 'Food', idn: 'Saya tidak makan…', eng: 'I don\'t eat...'},
+            {id: 'food-daging', topic: 'Food', idn: 'daging', eng: 'meat (in general)'},
+            {id: 'food-seafood', topic: 'Food', idn: 'makanan laut', eng: 'seafood'},
+            {id: 'food-fish', topic: 'Food', idn: 'ikan', eng: 'fish'},
+            {id: 'food-i-like-fish', topic: 'Food', idn: 'Saya suka ikan', eng: 'I like fish'},
+            {id: 'food-eggs', topic: 'Food', idn: 'telur', eng: 'eggs'},
+            {id: 'food-honey', topic: 'Food', idn: 'madu', eng: 'honey'},
+            {id: 'food-cheese', topic: 'Food', idn: 'keju', eng: 'cheese'},
+            {id: 'food-milk', topic: 'Food', idn: 'susu', eng: 'milk'},
+            {id: 'food-coffee-oat', topic: 'Food', idn: 'saya mau kopi dengan susu gandum', eng: 'I want coffee with oat milk'},
+            {id: 'food-another-coffee', topic: 'Food', idn: 'tolong, satu lagi kopi', eng: 'please, another coffee'},
+            // Garden
+            {id: 'gard-plant', topic: 'Garden', idn: 'tanaman', eng: 'plant'},
+            {id: 'gard-this-that-plant', topic: 'Garden', idn: 'tanaman ini / itu', eng: 'this plant / that plant'},
+            {id: 'gard-cut', topic: 'Garden', idn: 'potong', eng: 'cut / to chop'},
+            {id: 'gard-dont', topic: 'Garden', idn: 'Jangan', eng: 'don\'t'},
+            {id: 'gard-dont-cut-this', topic: 'Garden', idn: 'Jangan potong tanaman ini', eng: 'Don\'t cut this plant'},
+            {id: 'gard-please', topic: 'Garden', idn: 'Tolong', eng: 'please'},
+            {id: 'gard-little-bit', topic: 'Garden', idn: 'sedikit', eng: 'a little bit'},
+            {id: 'gard-please-cut-little', topic: 'Garden', idn: 'Tolong potong tanaman ini sedikit saja', eng: 'Please cut this plant only a little bit'},
+            {id: 'gard-more', topic: 'Garden', idn: 'lagi', eng: 'more / again'},
+            {id: 'gard-little-more', topic: 'Garden', idn: 'sedikit lagi', eng: 'a little bit more'},
+            {id: 'gard-soil', topic: 'Garden', idn: 'tanah', eng: 'soil'},
+            {id: 'gard-fertilizer', topic: 'Garden', idn: 'pupuk', eng: 'fertilizer'},
+            {id: 'gard-bring-fertilizer-nextweek', topic: 'Garden', idn: 'Tolong bawa pupuk minggu depan', eng: 'Please bring the fertilizer next week'},
+            {id: 'gard-tree', topic: 'Garden', idn: 'pohon', eng: 'tree'},
+            {id: 'gard-palm', topic: 'Garden', idn: 'palem', eng: 'palm tree'},
+            {id: 'gard-keladi', topic: 'Garden', idn: 'keladi', eng: 'big leaf plant'},
+            // Kitchen
+            {id: 'kit-kitchen', topic: 'Kitchen', idn: 'dapur', eng: 'kitchen'},
+            {id: 'kit-pan', topic: 'Kitchen', idn: 'penggorengan', eng: 'pan'},
+            {id: 'kit-pot', topic: 'Kitchen', idn: 'panci', eng: 'pot'},
+            {id: 'kit-stove', topic: 'Kitchen', idn: 'kompor', eng: 'stove'},
+            {id: 'kit-spoon', topic: 'Kitchen', idn: 'sendok', eng: 'spoon'},
+            {id: 'kit-fork', topic: 'Kitchen', idn: 'garpu', eng: 'fork'},
+            {id: 'kit-knife', topic: 'Kitchen', idn: 'pisau', eng: 'knife'},
+            {id: 'kit-chopsticks', topic: 'Kitchen', idn: 'sumpit', eng: 'chopsticks'},
+            {id: 'kit-cutlery', topic: 'Kitchen', idn: 'alat makan', eng: 'cutlery'},
+            {id: 'kit-plate', topic: 'Kitchen', idn: 'piring', eng: 'plate'},
+            {id: 'kit-bowl', topic: 'Kitchen', idn: 'mangkok', eng: 'bowl'},
+            {id: 'kit-glass', topic: 'Kitchen', idn: 'gelas', eng: 'glass'},
+            {id: 'kit-cup', topic: 'Kitchen', idn: 'cangkir', eng: 'cup'},
+            {id: 'kit-salt', topic: 'Kitchen', idn: 'garam', eng: 'salt'},
+            {id: 'kit-pepper', topic: 'Kitchen', idn: 'lada hitam / putih', eng: 'black / white pepper'},
+            {id: 'kit-soy', topic: 'Kitchen', idn: 'kecap / manis', eng: 'soy sauce / sweet'},
+            {id: 'kit-ketchup-sambal', topic: 'Kitchen', idn: 'saus tomat / sambal', eng: 'ketchup / chilli sauce'},
+            {id: 'kit-cook-verb', topic: 'Kitchen', idn: 'masak', eng: 'to cook'},
+            {id: 'kit-what-cook', topic: 'Kitchen', idn: 'Mau masak apa?', eng: 'What do you want to cook?'},
+            {id: 'kit-cook-noodles', topic: 'Kitchen', idn: 'Saya mau masak mie goreng / mie rebus.', eng: 'I want to cook fried noodles / noodle soup.'},
+            {id: 'kit-vegetables', topic: 'Kitchen', idn: 'sayur / sayuran', eng: 'vegetable(s) / mixed veggies'},
+            {id: 'kit-chop-veg', topic: 'Kitchen', idn: 'Saya potong sayuran', eng: 'I chop the vegetables'},
+            {id: 'kit-put-pan-on-stove', topic: 'Kitchen', idn: 'Saya taruh penggorengan di atas kompor', eng: 'I put the pan on the stove'},
+            {id: 'kit-turn-on-stove', topic: 'Kitchen', idn: 'Nyalakan kompor', eng: 'Turn on the stove'},
+            {id: 'kit-olive-oil', topic: 'Kitchen', idn: 'Saya taruh minyak zaitun di atas penggorengan', eng: 'I put olive oil into the pan'},
+            {id: 'kit-into', topic: 'Kitchen', idn: 'ke dalam', eng: 'into'},
+            {id: 'kit-have-salt-pepper', topic: 'Kitchen', idn: 'Apakah kamu punya garam dan lada?', eng: 'Do you have salt and pepper?'},
+            {id: 'kit-coffee-from-glass', topic: 'Kitchen', idn: 'Boleh minta kopi tapi di gelas?', eng: 'Can I have coffee but from a glass?'},
+            {id: 'kit-drink', topic: 'Kitchen', idn: 'minum', eng: 'to drink'},
+            {id: 'kit-fridge', topic: 'Kitchen', idn: 'kulkas', eng: 'fridge'},
+            // First phrases
+            {id: 'phr-jan-wants-to-eat', topic: 'First phrases', idn: 'Jan mau makan', eng: 'Jan wants to eat'},
+            {id: 'phr-im-thirsty', topic: 'First phrases', idn: 'Saya haus (sekali)', eng: 'I\'m (very) thirsty'},
+            {id: 'phr-eat-food', topic: 'First phrases', idn: 'makan / makanan', eng: 'to eat / food'},
+            {id: 'phr-i-am-eating', topic: 'First phrases', idn: 'Saya sedang makan', eng: 'I am eating'},
+            {id: 'phr-i-ate-yesterday', topic: 'First phrases', idn: 'Saya makan kemarin', eng: 'I ate yesterday'},
+            {id: 'phr-im-hungry', topic: 'First phrases', idn: 'Saya lapar', eng: 'I am hungry'},
+            {id: 'phr-i-want-buy-water', topic: 'First phrases', idn: 'Saya mau beli air', eng: 'I want to buy water'},
+            {id: 'phr-im-tired', topic: 'First phrases', idn: 'Saya capek / lelah', eng: 'I\'m tired'},
+            {id: 'phr-today-hot', topic: 'First phrases', idn: 'Hari ini panas sekali!', eng: 'Today is very hot!'},
+            {id: 'phr-today-beautiful', topic: 'First phrases', idn: 'Hari ini indah sekali', eng: 'Today is a beautiful day'},
+            {id: 'phr-today-sunny', topic: 'First phrases', idn: 'Hari ini cerah', eng: 'Today is a sunny day'},
+            {id: 'phr-im-disappointed', topic: 'First phrases', idn: 'Saya kecewa sekali', eng: 'I am so disappointed'},
+            {id: 'phr-how-was-sleep', topic: 'First phrases', idn: 'Bagaimana / gimana tidur kamu semalam?', eng: 'How was your sleep last night?'},
+            {id: 'phr-like-living-kaba', topic: 'First phrases', idn: 'Saya suka sekali tinggal di Kaba Kaba karena daerah masih sepi.', eng: 'I like living in Kaba Kaba a lot because the area is still quiet.'},
+            {id: 'phr-i-have-girlfriend', topic: 'First phrases', idn: 'Saya punya pacar', eng: 'I have a girlfriend'},
+            {id: 'phr-where-girlfriend-from', topic: 'First phrases', idn: 'Siapa pacar kamu? / Dari mana dia?', eng: 'Where is your girlfriend from?'},
+            {id: 'phr-girlfriend-brazil', topic: 'First phrases', idn: 'Pacar saya orang Brasil', eng: 'My girlfriend is from Brazil.'},
+            {id: 'phr-can-you-come-now', topic: 'First phrases', idn: 'Kamu bisa datang sekarang?', eng: 'Can you come now?'},
+            // Expressions & feelings
+            {id: 'feel-im-too-tired', topic: 'Expressions & feelings', idn: 'Saya (terlalu) capek', eng: 'I am (too) tired'},
+            {id: 'feel-sleepy', topic: 'Expressions & feelings', idn: 'mengantuk', eng: 'sleepy'},
+            {id: 'feel-sick', topic: 'Expressions & feelings', idn: 'sakit', eng: 'feeling sick'},
+            {id: 'feel-healthy', topic: 'Expressions & feelings', idn: 'sehat', eng: 'healthy'},
+            {id: 'feel-recovered', topic: 'Expressions & feelings', idn: 'sembuh', eng: 'healed / recovered'},
+            {id: 'feel-want-rest', topic: 'Expressions & feelings', idn: 'Saya mau istirahat', eng: 'I want to rest'},
+            {id: 'feel-dizzy', topic: 'Expressions & feelings', idn: 'pusing', eng: 'dizzy / too much in the head'},
+            {id: 'feel-happy', topic: 'Expressions & feelings', idn: 'Senang', eng: 'happy / excited'},
+            {id: 'feel-sad', topic: 'Expressions & feelings', idn: 'Sedih', eng: 'Sad'},
+            {id: 'feel-angry', topic: 'Expressions & feelings', idn: 'Marah', eng: 'Angry'},
+            {id: 'feel-scared', topic: 'Expressions & feelings', idn: 'Takut', eng: 'Scared'},
+            {id: 'feel-love', topic: 'Expressions & feelings', idn: 'Cinta', eng: 'Love'},
+            {id: 'feel-hate', topic: 'Expressions & feelings', idn: 'Benci', eng: 'Hate'},
+            {id: 'feel-bored', topic: 'Expressions & feelings', idn: 'Bosan', eng: 'Bored'},
+            {id: 'feel-surprised', topic: 'Expressions & feelings', idn: 'Kaget', eng: 'Surprised'},
+            {id: 'feel-nervous', topic: 'Expressions & feelings', idn: 'Gugup', eng: 'Nervous'},
+            {id: 'feel-finished-eating', topic: 'Expressions & feelings', idn: 'Selesai makan', eng: 'Finished eating'},
+            {id: 'feel-empty', topic: 'Expressions & feelings', idn: 'habis', eng: 'empty / finished'},
+            {id: 'feel-out-of-gas', topic: 'Expressions & feelings', idn: 'Bensin saya habis', eng: 'I ran out of gas.'},
+            {id: 'feel-flat-tyre', topic: 'Expressions & feelings', idn: 'Ban saya bocor', eng: 'I have a flat tyre.'},
+            {id: 'feel-repair-shop-q', topic: 'Expressions & feelings', idn: 'Bengkel – di mana bengkel motor?', eng: 'Repair shop – where is a motorbike repair shop?'},
+            // Directions
+            {id: 'dir-where-buy-gas', topic: 'Directions', idn: 'Di mana beli bensin?', eng: 'Where can I buy gas?'},
+            {id: 'dir-where', topic: 'Directions', idn: 'di mana', eng: 'where'},
+            {id: 'dir-this', topic: 'Directions', idn: 'ini', eng: 'this'},
+            {id: 'dir-that', topic: 'Directions', idn: 'itu', eng: 'that'},
+            {id: 'dir-at-in', topic: 'Directions', idn: 'di', eng: 'at / in'},
+            {id: 'dir-where-street-x', topic: 'Directions', idn: 'Di mana jalan X?', eng: 'Where is street X?'},
+            {id: 'dir-the-way', topic: 'Directions', idn: 'cara', eng: 'the way'},
+            {id: 'dir-how-to-ubud', topic: 'Directions', idn: 'Gimana cara pergi ke Ubud?', eng: 'How to get to Ubud?'},
+            {id: 'dir-right', topic: 'Directions', idn: 'kanan', eng: 'right'},
+            {id: 'dir-right-correct', topic: 'Directions', idn: 'benar / betul', eng: 'right / correct'},
+            {id: 'dir-left', topic: 'Directions', idn: 'kiri / sebelah kiri', eng: 'left / on the left'},
+            {id: 'dir-straight', topic: 'Directions', idn: 'jalan lurus', eng: 'go straight'},
+            {id: 'dir-turn-right', topic: 'Directions', idn: 'belok / belok kanan', eng: 'turn / turn right'},
+            {id: 'dir-turn-around', topic: 'Directions', idn: 'putar balik', eng: 'turn around'},
+            {id: 'dir-up', topic: 'Directions', idn: 'atas', eng: 'up'},
+            {id: 'dir-down', topic: 'Directions', idn: 'bawah', eng: 'down / under'},
+            {id: 'dir-in-front-of-door', topic: 'Directions', idn: 'di depan pintu', eng: 'in front of the door'},
+            {id: 'dir-far', topic: 'Directions', idn: 'jauh?', eng: 'far?'},
+            {id: 'dir-near', topic: 'Directions', idn: 'dekat', eng: 'near'},
+            {id: 'dir-i-want-go-ubud', topic: 'Directions', idn: 'Saya mau pergi ke Ubud', eng: 'I want to go to Ubud'},
+            {id: 'dir-going-home', topic: 'Directions', idn: 'pulang ke rumah', eng: 'going home'},
+            // Verbs
+            {id: 'vb-eat', topic: 'Verbs', idn: 'Makan', eng: 'Eat'},
+            {id: 'vb-drink', topic: 'Verbs', idn: 'Minum', eng: 'Drink'},
+            {id: 'vb-sleep', topic: 'Verbs', idn: 'Tidur', eng: 'Sleep'},
+            {id: 'vb-wakeup', topic: 'Verbs', idn: 'Bangun', eng: 'Wake up'},
+            {id: 'vb-go', topic: 'Verbs', idn: 'pergi', eng: 'go / going'},
+            {id: 'vb-come', topic: 'Verbs', idn: 'Datang', eng: 'Come'},
+            {id: 'vb-study', topic: 'Verbs', idn: 'Belajar', eng: 'Study'},
+            {id: 'vb-work', topic: 'Verbs', idn: 'Bekerja', eng: 'Work'},
+            {id: 'vb-play', topic: 'Verbs', idn: 'Bermain', eng: 'Play'},
+            {id: 'vb-read', topic: 'Verbs', idn: 'Membaca', eng: 'Read'},
+            {id: 'vb-swim', topic: 'Verbs', idn: 'renang', eng: 'swim'},
+            {id: 'vb-walk', topic: 'Verbs', idn: 'jalan', eng: 'walk'},
+            {id: 'vb-drive', topic: 'Verbs', idn: 'menyetir', eng: 'driving / riding'},
+            // Family
+            {id: 'fam-mother', topic: 'Family', idn: 'Ibu', eng: 'Mother'},
+            {id: 'fam-father', topic: 'Family', idn: 'Ayah', eng: 'Father'},
+            {id: 'fam-older-sibling', topic: 'Family', idn: 'Kakak', eng: 'Older sibling'},
+            {id: 'fam-younger-sibling', topic: 'Family', idn: 'Adik', eng: 'Younger sibling'},
+            {id: 'fam-child', topic: 'Family', idn: 'Anak', eng: 'Child'},
+            {id: 'fam-family', topic: 'Family', idn: 'Keluarga', eng: 'Family'},
+            {id: 'fam-relative', topic: 'Family', idn: 'Saudara', eng: 'Relative/sibling'},
+            {id: 'fam-grandmother', topic: 'Family', idn: 'Nenek', eng: 'Grandmother'},
+            {id: 'fam-grandfather', topic: 'Family', idn: 'Kakek', eng: 'Grandfather'},
+            {id: 'fam-uncle', topic: 'Family', idn: 'Paman', eng: 'Uncle'},
+            // Body
+            {id: 'body-head', topic: 'Body', idn: 'Kepala', eng: 'Head'},
+            {id: 'body-eye', topic: 'Body', idn: 'Mata', eng: 'Eye'},
+            {id: 'body-nose', topic: 'Body', idn: 'Hidung', eng: 'Nose'},
+            {id: 'body-mouth', topic: 'Body', idn: 'Mulut', eng: 'Mouth'},
+            {id: 'body-ear', topic: 'Body', idn: 'Telinga', eng: 'Ear'},
+            {id: 'body-hand', topic: 'Body', idn: 'Tangan', eng: 'Hand'},
+            {id: 'body-foot', topic: 'Body', idn: 'Kaki', eng: 'Foot/leg'},
+            {id: 'body-stomach', topic: 'Body', idn: 'Perut', eng: 'Stomach'},
+            {id: 'body-back', topic: 'Body', idn: 'Punggung', eng: 'Back'},
+            {id: 'body-finger', topic: 'Body', idn: 'Jari', eng: 'Finger'},
+            // Places
+            {id: 'place-house', topic: 'Places', idn: 'Rumah', eng: 'House'},
+            {id: 'place-school', topic: 'Places', idn: 'Sekolah', eng: 'School'},
+            {id: 'place-office', topic: 'Places', idn: 'Kantor', eng: 'Office'},
+            {id: 'place-market', topic: 'Places', idn: 'Pasar', eng: 'Market'},
+            {id: 'place-store', topic: 'Places', idn: 'Toko', eng: 'Store'},
+            {id: 'place-restaurant', topic: 'Places', idn: 'Restoran', eng: 'Restaurant'},
+            {id: 'place-hotel', topic: 'Places', idn: 'Hotel', eng: 'Hotel'},
+            {id: 'place-bank', topic: 'Places', idn: 'Bank', eng: 'Bank'},
+            {id: 'place-hospital', topic: 'Places', idn: 'Rumah sakit', eng: 'Hospital'},
+            {id: 'place-airport', topic: 'Places', idn: 'Bandara', eng: 'Airport'},
+            // Weather
+            {id: 'weather-cuaca', topic: 'Weather', idn: 'Cuaca', eng: 'Weather'},
+            {id: 'weather-rain', topic: 'Weather', idn: 'Hujan', eng: 'Rain'},
+            {id: 'weather-hot', topic: 'Weather', idn: 'Panas', eng: 'Hot'},
+            {id: 'weather-cold', topic: 'Weather', idn: 'Dingin', eng: 'Cold'},
+            {id: 'weather-wind', topic: 'Weather', idn: 'Angin', eng: 'Wind'},
+            {id: 'weather-cloud', topic: 'Weather', idn: 'Awan', eng: 'Cloud'},
+            {id: 'weather-sun', topic: 'Weather', idn: 'Matahari', eng: 'Sun'},
+            {id: 'weather-moon', topic: 'Weather', idn: 'Bulan', eng: 'Moon'},
+            {id: 'weather-star', topic: 'Weather', idn: 'Bintang', eng: 'Star'},
+            {id: 'weather-sky', topic: 'Weather', idn: 'Langit', eng: 'Sky'},
+            // Adjectives
+            {id: 'adj-big', topic: 'Adjectives', idn: 'Besar', eng: 'Big'},
+            {id: 'adj-small', topic: 'Adjectives', idn: 'Kecil', eng: 'Small'},
+            {id: 'adj-tall', topic: 'Adjectives', idn: 'Tinggi', eng: 'Tall/high'},
+            {id: 'adj-short', topic: 'Adjectives', idn: 'Pendek', eng: 'Short'},
+            {id: 'adj-long', topic: 'Adjectives', idn: 'Panjang', eng: 'Long'},
+            {id: 'adj-good', topic: 'Adjectives', idn: 'Baik', eng: 'Good'},
+            {id: 'adj-bad', topic: 'Adjectives', idn: 'Buruk', eng: 'Bad'},
+            {id: 'adj-beautiful', topic: 'Adjectives', idn: 'Cantik', eng: 'Beautiful'},
+            {id: 'adj-handsome', topic: 'Adjectives', idn: 'Ganteng', eng: 'Handsome'},
+            {id: 'adj-ugly', topic: 'Adjectives', idn: 'Jelek', eng: 'Ugly'},
+            // Transportation
+            {id: 'trans-car', topic: 'Transportation', idn: 'Mobil', eng: 'Car'},
+            {id: 'trans-motor', topic: 'Transportation', idn: 'Motor', eng: 'Motorcycle'},
+            {id: 'trans-bus', topic: 'Transportation', idn: 'Bus', eng: 'Bus'},
+            {id: 'trans-train', topic: 'Transportation', idn: 'Kereta', eng: 'Train'},
+            {id: 'trans-plane', topic: 'Transportation', idn: 'Pesawat', eng: 'Airplane'},
+            {id: 'trans-ship', topic: 'Transportation', idn: 'Kapal', eng: 'Ship'},
+            {id: 'trans-bicycle', topic: 'Transportation', idn: 'Sepeda', eng: 'Bicycle'},
+            {id: 'trans-taxi', topic: 'Transportation', idn: 'Taksi', eng: 'Taxi'},
+            {id: 'trans-ojek', topic: 'Transportation', idn: 'Ojek', eng: 'Motorcycle taxi'},
+            {id: 'trans-road', topic: 'Transportation', idn: 'Jalan', eng: 'Road/street'},
+            // Objects
+            {id: 'obj-book', topic: 'Objects', idn: 'Buku', eng: 'Book'},
+            {id: 'obj-pencil', topic: 'Objects', idn: 'Pensil', eng: 'Pencil'},
+            {id: 'obj-pen', topic: 'Objects', idn: 'Pulpen', eng: 'Pen'},
+            {id: 'obj-table', topic: 'Objects', idn: 'Meja', eng: 'Table'},
+            {id: 'obj-chair', topic: 'Objects', idn: 'Kursi', eng: 'Chair'},
+            {id: 'obj-door', topic: 'Objects', idn: 'Pintu', eng: 'Door'},
+            {id: 'obj-window', topic: 'Objects', idn: 'Jendela', eng: 'Window'},
+            {id: 'obj-computer', topic: 'Objects', idn: 'Komputer', eng: 'Computer'},
+            {id: 'obj-phone', topic: 'Objects', idn: 'Telepon', eng: 'Telephone'},
+            {id: 'obj-bag', topic: 'Objects', idn: 'Tas', eng: 'Bag'},
+            // Clothing
+            {id: 'cloth-shirt', topic: 'Clothing', idn: 'Baju', eng: 'Clothes/shirt'},
+            {id: 'cloth-pants', topic: 'Clothing', idn: 'Celana', eng: 'Pants'},
+            {id: 'cloth-shoes', topic: 'Clothing', idn: 'Sepatu', eng: 'Shoes'},
+            {id: 'cloth-hat', topic: 'Clothing', idn: 'Topi', eng: 'Hat'},
+            {id: 'cloth-socks', topic: 'Clothing', idn: 'Kaos kaki', eng: 'Socks'},
+            {id: 'cloth-jacket', topic: 'Clothing', idn: 'Jaket', eng: 'Jacket'},
+            {id: 'cloth-skirt', topic: 'Clothing', idn: 'Rok', eng: 'Skirt'},
+            {id: 'cloth-dress', topic: 'Clothing', idn: 'Gaun', eng: 'Dress'},
+            {id: 'cloth-glasses', topic: 'Clothing', idn: 'Kacamata', eng: 'Glasses'},
+            {id: 'cloth-watch', topic: 'Clothing', idn: 'Jam tangan', eng: 'Watch'},
+            // Animals
+            {id: 'anim-cat', topic: 'Animals', idn: 'Kucing', eng: 'Cat'},
+            {id: 'anim-dog', topic: 'Animals', idn: 'Anjing', eng: 'Dog'},
+            {id: 'anim-bird', topic: 'Animals', idn: 'Burung', eng: 'Bird'},
+            {id: 'anim-cow', topic: 'Animals', idn: 'Sapi', eng: 'Cow'},
+            {id: 'anim-goat', topic: 'Animals', idn: 'Kambing', eng: 'Goat'},
+            {id: 'anim-chicken', topic: 'Animals', idn: 'Ayam', eng: 'Chicken'},
+            {id: 'anim-duck', topic: 'Animals', idn: 'Bebek', eng: 'Duck'},
+            {id: 'anim-horse', topic: 'Animals', idn: 'Kuda', eng: 'Horse'},
+            {id: 'anim-elephant', topic: 'Animals', idn: 'Gajah', eng: 'Elephant'},
+            {id: 'anim-tiger', topic: 'Animals', idn: 'Harimau', eng: 'Tiger'},
+            // Nature
+            {id: 'nat-tree', topic: 'Nature', idn: 'Pohon', eng: 'Tree'},
+            {id: 'nat-flower', topic: 'Nature', idn: 'Bunga', eng: 'Flower'},
+            {id: 'nat-grass', topic: 'Nature', idn: 'Rumput', eng: 'Grass'},
+            {id: 'nat-mountain', topic: 'Nature', idn: 'Gunung', eng: 'Mountain'},
+            {id: 'nat-sea', topic: 'Nature', idn: 'Laut', eng: 'Sea'},
+            {id: 'nat-river', topic: 'Nature', idn: 'Sungai', eng: 'River'},
+            {id: 'nat-lake', topic: 'Nature', idn: 'Danau', eng: 'Lake'},
+            {id: 'nat-forest', topic: 'Nature', idn: 'Hutan', eng: 'Forest'},
+            {id: 'nat-beach', topic: 'Nature', idn: 'Pantai', eng: 'Beach'},
+            {id: 'nat-stone', topic: 'Nature', idn: 'Batu', eng: 'Stone'}
+        ];
+
+        const STORAGE_KEYS = {
+            customVocab: 'bahasaFlashcards.customVocab.v1',
+            masteryState: 'bahasaFlashcards.masteryState.v1',
+            edits: 'bahasaFlashcards.edits.v1'
+        };
+
+        class FlashcardApp {
+            constructor() {
+                this.customVocab = this.loadFromStorage(STORAGE_KEYS.customVocab, []);
+                this.masteryState = this.loadFromStorage(STORAGE_KEYS.masteryState, {});
+                this.edits = this.loadFromStorage(STORAGE_KEYS.edits, {});
+                this.currentCard = null;
+                this.isFlipped = false;
+                this.direction = 'eng-idn';
+                this.topicFilter = 'all';
+                this.statusFilter = 'all';
+                
+                this.initializeUI();
+                this.bindEvents();
+                this.populateTopicFilter();
+                this.updateStats();
+                this.nextCard();
+            }
+
+            loadFromStorage(key, defaultValue) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : defaultValue;
+                } catch (e) {
+                    console.error(`Error loading ${key}:`, e);
+                    return defaultValue;
+                }
+            }
+
+            saveToStorage(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                } catch (e) {
+                    console.error(`Error saving ${key}:`, e);
+                }
+            }
+
+            getMergedCards() {
+                const base = BASE_VOCAB.map(card => {
+                    const edit = this.edits[card.id];
+                    return edit ? {...card, ...edit} : card;
+                });
+                
+                const custom = Array.isArray(this.customVocab) ? this.customVocab : [];
+                return [...base, ...custom];
+            }
+
+            getFilteredCards() {
+                let cards = this.getMergedCards();
+                
+                if (this.topicFilter !== 'all') {
+                    cards = cards.filter(card => card.topic === this.topicFilter);
+                }
+                
+                if (this.statusFilter !== 'all') {
+                    cards = cards.filter(card => {
+                        const mastery = this.getMastery(card.id);
+                        if (this.statusFilter === 'unknown') return mastery === 0;
+                        if (this.statusFilter === 'learning') return mastery === 1;
+                        if (this.statusFilter === 'known') return mastery >= 2;
+                        return true;
+                    });
+                }
+                
+                return cards;
+            }
+
+            getMastery(cardId) {
+                return this.masteryState[cardId] || 0;
+            }
+
+            setMastery(cardId, level) {
+                this.masteryState[cardId] = Math.max(0, Math.min(3, level));
+                this.saveToStorage(STORAGE_KEYS.masteryState, this.masteryState);
+            }
+
+            initializeUI() {
+                this.elements = {
+                    flashcard: document.getElementById('flashcard'),
+                    mainWord: document.getElementById('mainWord'),
+                    languageLabel: document.getElementById('languageLabel'),
+                    topicBadge: document.getElementById('topicBadge'),
+                    masteryDots: document.querySelectorAll('.mastery-dot'),
+                    nextBtn: document.getElementById('nextBtn'),
+                    gradeButtons: document.querySelectorAll('.grade-btn'),
+                    topicFilter: document.getElementById('topicFilter'),
+                    statusFilter: document.getElementById('statusFilter'),
+                    directionSelect: document.getElementById('directionSelect'),
+                    searchBox: document.getElementById('searchBox'),
+                    addIdn: document.getElementById('addIdn'),
+                    addEng: document.getElementById('addEng'),
+                    addTopic: document.getElementById('addTopic'),
+                    addCardBtn: document.getElementById('addCardBtn'),
+                    editIdn: document.getElementById('editIdn'),
+                    editEng: document.getElementById('editEng'),
+                    editTopic: document.getElementById('editTopic'),
+                    saveEditBtn: document.getElementById('saveEditBtn'),
+                    resetEditBtn: document.getElementById('resetEditBtn'),
+                    exportBtn: document.getElementById('exportBtn'),
+                    importBtn: document.getElementById('importBtn'),
+                    importFile: document.getElementById('importFile'),
+                    statTotal: document.getElementById('statTotal'),
+                    statUnknown: document.getElementById('statUnknown'),
+                    statLearning: document.getElementById('statLearning'),
+                    statKnown: document.getElementById('statKnown'),
+                    modalOverlay: document.getElementById('modalOverlay'),
+                    modalTitle: document.getElementById('modalTitle'),
+                    modalCardList: document.getElementById('modalCardList'),
+                    closeModal: document.getElementById('closeModal'),
+                    searchDropdown: document.getElementById('searchDropdown'),
+                    openAddCardModal: document.getElementById('openAddCardModal'),
+                    addCardModalOverlay: document.getElementById('addCardModalOverlay'),
+                    closeAddCardModal: document.getElementById('closeAddCardModal'),
+                    openEditCardModal: document.getElementById('openEditCardModal'),
+                    editCardModalOverlay: document.getElementById('editCardModalOverlay'),
+                    closeEditCardModal: document.getElementById('closeEditCardModal')
+                };
+            }
+
+            bindEvents() {
+                this.elements.nextBtn.addEventListener('click', () => this.nextCard());
+                this.elements.flashcard.addEventListener('click', () => this.flipCard());
+                
+                this.elements.gradeButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.gradeCard(parseInt(btn.dataset.grade));
+                    });
+                });
+
+                this.elements.topicFilter.addEventListener('change', (e) => {
+                    this.topicFilter = e.target.value;
+                    this.updateStats();
+                    this.nextCard();
+                });
+
+                this.elements.statusFilter.addEventListener('change', (e) => {
+                    this.statusFilter = e.target.value;
+                    this.updateStats();
+                    this.nextCard();
+                });
+
+                this.elements.directionSelect.addEventListener('change', (e) => {
+                    this.direction = e.target.value;
+                    this.displayCard();
+                });
+
+                this.elements.searchBox.addEventListener('input', (e) => {
+                    this.liveSearch(e.target.value);
+                });
+
+                this.elements.searchBox.addEventListener('focus', (e) => {
+                    if (!e.target.value.trim()) {
+                        this.showRecentlyAddedOptions();
+                    }
+                });
+
+                this.elements.searchBox.addEventListener('focus', (e) => {
+                    if (e.target.value.trim()) {
+                        this.liveSearch(e.target.value);
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.search-box') && !e.target.closest('.search-dropdown')) {
+                        this.elements.searchDropdown.classList.remove('active');
+                    }
+                });
+
+                this.elements.addCardBtn.addEventListener('click', () => this.addCard());
+
+                // Custom topic dropdown for Add Card
+                const addTopicDropdown = document.getElementById('addTopicDropdown');
+                
+                this.elements.addTopic.addEventListener('focus', () => {
+                    this.showTopicDropdown(addTopicDropdown, '');
+                });
+
+                this.elements.addTopic.addEventListener('input', (e) => {
+                    this.showTopicDropdown(addTopicDropdown, e.target.value);
+                });
+
+                this.elements.addTopic.addEventListener('blur', () => {
+                    setTimeout(() => {
+                        addTopicDropdown.style.display = 'none';
+                    }, 200);
+                });
+
+                this.elements.saveEditBtn.addEventListener('click', () => this.saveEdit());
+
+                // Custom topic dropdown for Edit Card
+                const editTopicDropdown = document.getElementById('editTopicDropdown');
+                
+                this.elements.editTopic.addEventListener('focus', () => {
+                    this.showTopicDropdown(editTopicDropdown, '');
+                });
+
+                this.elements.editTopic.addEventListener('input', (e) => {
+                    this.showTopicDropdown(editTopicDropdown, e.target.value);
+                });
+
+                this.elements.editTopic.addEventListener('blur', () => {
+                    setTimeout(() => {
+                        editTopicDropdown.style.display = 'none';
+                    }, 200);
+                });
+
+                this.elements.resetEditBtn.addEventListener('click', () => this.resetEdit());
+
+                this.elements.exportBtn.addEventListener('click', () => this.exportData());
+
+                this.elements.importBtn.addEventListener('click', () => {
+                    this.elements.importFile.click();
+                });
+
+                this.elements.importFile.addEventListener('change', (e) => this.importData(e));
+
+                document.querySelectorAll('.stat-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        this.showStatModal(item.dataset.stat);
+                    });
+                });
+
+                this.elements.closeModal.addEventListener('click', () => {
+                    this.elements.modalOverlay.classList.remove('active');
+                });
+
+                this.elements.modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === this.elements.modalOverlay) {
+                        this.elements.modalOverlay.classList.remove('active');
+                    }
+                });
+
+                this.elements.openAddCardModal.addEventListener('click', () => {
+                    this.elements.addCardModalOverlay.classList.add('active');
+                    
+                    // Pre-fill topic with current filter if not "all"
+                    if (this.topicFilter !== 'all') {
+                        this.elements.addTopic.value = this.topicFilter;
+                    } else {
+                        this.elements.addTopic.value = '';
+                    }
+                    
+                    this.elements.addIdn.focus();
+                });
+
+                this.elements.closeAddCardModal.addEventListener('click', () => {
+                    this.elements.addCardModalOverlay.classList.remove('active');
+                });
+
+                this.elements.addCardModalOverlay.addEventListener('click', (e) => {
+                    if (e.target === this.elements.addCardModalOverlay) {
+                        this.elements.addCardModalOverlay.classList.remove('active');
+                    }
+                });
+
+                this.elements.openEditCardModal.addEventListener('click', () => {
+                    this.updateEditForm();
+                    this.elements.editCardModalOverlay.classList.add('active');
+                    this.elements.editIdn.focus();
+                });
+
+                this.elements.closeEditCardModal.addEventListener('click', () => {
+                    this.elements.editCardModalOverlay.classList.remove('active');
+                });
+
+                this.elements.editCardModalOverlay.addEventListener('click', (e) => {
+                    if (e.target === this.elements.editCardModalOverlay) {
+                        this.elements.editCardModalOverlay.classList.remove('active');
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                        e.preventDefault();
+                        this.flipCard();
+                    }
+                });
+            }
+
+            populateTopicFilter() {
+                const topics = new Set(this.getMergedCards().map(card => card.topic));
+                const sortedTopics = Array.from(topics).sort();
+                
+                // Save the current filter value before rebuilding
+                const currentFilter = this.topicFilter;
+                
+                this.elements.topicFilter.innerHTML = '<option value="all">All Topics</option>';
+                sortedTopics.forEach(topic => {
+                    const option = document.createElement('option');
+                    option.value = topic;
+                    option.textContent = topic;
+                    this.elements.topicFilter.appendChild(option);
+                });
+                
+                // Restore the previous filter selection
+                this.elements.topicFilter.value = currentFilter;
+
+                // Also populate the datalist for the Add Card form
+                const datalist = document.getElementById('topicSuggestions');
+                if (datalist) {
+                    datalist.innerHTML = '';
+                    sortedTopics.forEach(topic => {
+                        const option = document.createElement('option');
+                        option.value = topic;
+                        datalist.appendChild(option);
+                    });
+                }
+            }
+
+            nextCard() {
+                const cards = this.getFilteredCards();
+                if (cards.length === 0) {
+                    this.elements.mainWord.textContent = 'No cards available';
+                    this.elements.languageLabel.textContent = 'Adjust filters';
+                    this.elements.topicBadge.textContent = '';
+                    return;
+                }
+                
+                // Weighted selection based on mastery level
+                // Unknown (0): weight 3, Learning (1): weight 2, Known (2+): weight 1
+                const weightedCards = [];
+                cards.forEach(card => {
+                    const mastery = this.getMastery(card.id);
+                    let weight = 1; // Known cards (baseline)
+                    
+                    if (mastery === 0) {
+                        weight = 3; // Unknown cards appear 3x more
+                    } else if (mastery === 1) {
+                        weight = 2; // Learning cards appear 2x more
+                    }
+                    
+                    // Add the card multiple times based on weight
+                    for (let i = 0; i < weight; i++) {
+                        weightedCards.push(card);
+                    }
+                });
+                
+                const randomIndex = Math.floor(Math.random() * weightedCards.length);
+                this.currentCard = weightedCards[randomIndex];
+                this.isFlipped = false;
+                this.displayCard();
+                this.updateEditForm();
+            }
+
+            flipCard() {
+                if (!this.currentCard) return;
+                this.isFlipped = !this.isFlipped;
+                this.displayCard();
+            }
+
+            displayCard() {
+                if (!this.currentCard) return;
+
+                const isIdnToEng = this.direction === 'idn-eng';
+                const front = isIdnToEng ? this.currentCard.idn : this.currentCard.eng;
+                const back = isIdnToEng ? this.currentCard.eng : this.currentCard.idn;
+                const frontLang = isIdnToEng ? 'Bahasa Indonesia' : 'English';
+                const backLang = isIdnToEng ? 'English' : 'Bahasa Indonesia';
+
+                this.elements.mainWord.textContent = this.isFlipped ? back : front;
+                this.elements.languageLabel.textContent = this.isFlipped ? backLang : frontLang;
+                this.elements.topicBadge.textContent = this.currentCard.topic;
+
+                const mastery = this.getMastery(this.currentCard.id);
+                this.elements.masteryDots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index < mastery);
+                });
+            }
+
+            gradeCard(grade) {
+                if (!this.currentCard) return;
+                
+                const currentMastery = this.getMastery(this.currentCard.id);
+                let newMastery = currentMastery;
+
+                if (grade === 0) {
+                    newMastery = Math.max(0, currentMastery - 1);
+                } else if (grade === 1) {
+                    newMastery = currentMastery;
+                } else if (grade === 2) {
+                    newMastery = Math.min(3, currentMastery + 1);
+                }
+
+                this.setMastery(this.currentCard.id, newMastery);
+                this.updateStats();
+                this.nextCard();
+            }
+
+            liveSearch(query) {
+                // If no query, show "Recently Added" options
+                if (!query.trim()) {
+                    this.showRecentlyAddedOptions();
+                    return;
+                }
+
+                const cards = this.getMergedCards();
+                const lowerQuery = query.toLowerCase();
+                const matches = cards.filter(card => 
+                    card.idn.toLowerCase().includes(lowerQuery) ||
+                    card.eng.toLowerCase().includes(lowerQuery) ||
+                    card.topic.toLowerCase().includes(lowerQuery)
+                );
+
+                if (matches.length === 0) {
+                    this.elements.searchDropdown.innerHTML = '<div class="search-no-results">No cards found</div>';
+                    this.elements.searchDropdown.classList.add('active');
+                    return;
+                }
+
+                this.elements.searchDropdown.innerHTML = '';
+                matches.slice(0, 10).forEach(card => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item';
+                    
+                    const mainText = document.createElement('div');
+                    mainText.className = 'search-result-main';
+                    mainText.textContent = `${card.idn} → ${card.eng}`;
+                    
+                    const subText = document.createElement('div');
+                    subText.className = 'search-result-sub';
+                    subText.innerHTML = `<span class="search-result-topic">${card.topic}</span>`;
+                    
+                    item.appendChild(mainText);
+                    item.appendChild(subText);
+                    
+                    item.addEventListener('click', () => {
+                        this.currentCard = card;
+                        this.isFlipped = false;
+                        this.displayCard();
+                        this.updateEditForm();
+                        this.elements.searchDropdown.classList.remove('active');
+                        this.elements.searchBox.value = '';
+                    });
+                    
+                    this.elements.searchDropdown.appendChild(item);
+                });
+
+                if (matches.length > 10) {
+                    const moreInfo = document.createElement('div');
+                    moreInfo.className = 'search-no-results';
+                    moreInfo.textContent = `Showing 10 of ${matches.length} results`;
+                    this.elements.searchDropdown.appendChild(moreInfo);
+                }
+
+                this.elements.searchDropdown.classList.add('active');
+            }
+
+            showRecentlyAddedOptions() {
+                this.elements.searchDropdown.innerHTML = '';
+                
+                const now = Date.now();
+                const sevenDaysAgo = now - (7 * 24 * 60 * 60 * 1000);
+                const thirtyDaysAgo = now - (30 * 24 * 60 * 60 * 1000);
+                
+                const recentSeven = this.customVocab.filter(card => {
+                    const cardTime = this.getCardCreationTime(card.id);
+                    return cardTime >= sevenDaysAgo;
+                }).length;
+                
+                const recentThirty = this.customVocab.filter(card => {
+                    const cardTime = this.getCardCreationTime(card.id);
+                    return cardTime >= thirtyDaysAgo;
+                }).length;
+                
+                // 7 days option
+                const option7 = document.createElement('div');
+                option7.className = 'search-result-item';
+                option7.style.cursor = 'pointer';
+                
+                const mainText7 = document.createElement('div');
+                mainText7.className = 'search-result-main';
+                mainText7.textContent = '📅 Recently Added (Last 7 days)';
+                
+                const subText7 = document.createElement('div');
+                subText7.className = 'search-result-sub';
+                subText7.innerHTML = `<span class="search-result-topic">${recentSeven} card${recentSeven !== 1 ? 's' : ''}</span>`;
+                
+                option7.appendChild(mainText7);
+                option7.appendChild(subText7);
+                
+                option7.addEventListener('click', () => {
+                    this.showRecentlyAddedModal(7);
+                    this.elements.searchBox.value = '';
+                    this.elements.searchDropdown.classList.remove('active');
+                });
+                
+                // 30 days option
+                const option30 = document.createElement('div');
+                option30.className = 'search-result-item';
+                option30.style.cursor = 'pointer';
+                
+                const mainText30 = document.createElement('div');
+                mainText30.className = 'search-result-main';
+                mainText30.textContent = '📅 Recently Added (Last 30 days)';
+                
+                const subText30 = document.createElement('div');
+                subText30.className = 'search-result-sub';
+                subText30.innerHTML = `<span class="search-result-topic">${recentThirty} card${recentThirty !== 1 ? 's' : ''}</span>`;
+                
+                option30.appendChild(mainText30);
+                option30.appendChild(subText30);
+                
+                option30.addEventListener('click', () => {
+                    this.showRecentlyAddedModal(30);
+                    this.elements.searchBox.value = '';
+                    this.elements.searchDropdown.classList.remove('active');
+                });
+                
+                this.elements.searchDropdown.appendChild(option7);
+                this.elements.searchDropdown.appendChild(option30);
+                this.elements.searchDropdown.classList.add('active');
+            }
+
+            getCardCreationTime(cardId) {
+                // Extract timestamp from custom card ID format: custom_TIMESTAMP_RANDOM
+                if (cardId.startsWith('custom_')) {
+                    const parts = cardId.split('_');
+                    if (parts.length >= 2) {
+                        return parseInt(parts[1]);
+                    }
+                }
+                return 0;
+            }
+
+            showRecentlyAddedModal(days) {
+                const now = Date.now();
+                const cutoffTime = now - (days * 24 * 60 * 60 * 1000);
+                
+                const recentCards = this.customVocab.filter(card => {
+                    const cardTime = this.getCardCreationTime(card.id);
+                    return cardTime >= cutoffTime;
+                }).sort((a, b) => {
+                    // Sort newest first
+                    const timeA = this.getCardCreationTime(a.id);
+                    const timeB = this.getCardCreationTime(b.id);
+                    return timeB - timeA;
+                });
+                
+                this.elements.modalTitle.textContent = `Recently Added (Last ${days} days)`;
+                this.elements.modalCardList.innerHTML = '';
+
+                if (recentCards.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.padding = '20px';
+                    empty.style.textAlign = 'center';
+                    empty.style.color = 'rgba(0, 0, 0, 0.5)';
+                    empty.textContent = `No cards added in the last ${days} days`;
+                    this.elements.modalCardList.appendChild(empty);
+                } else {
+                    recentCards.forEach(card => {
+                        const item = document.createElement('div');
+                        item.className = 'card-list-item';
+                        item.innerHTML = `
+                            <div class="card-list-item-text">${card.idn} — ${card.eng}</div>
+                            <div class="card-list-item-topic">${card.topic}</div>
+                        `;
+                        item.addEventListener('click', () => {
+                            this.currentCard = card;
+                            this.isFlipped = false;
+                            this.displayCard();
+                            this.elements.modalOverlay.classList.remove('active');
+                        });
+                        this.elements.modalCardList.appendChild(item);
+                    });
+                }
+
+                this.elements.modalOverlay.classList.add('active');
+            }
+
+            showTopicDropdown(dropdownEl, filterText) {
+                const cards = this.getMergedCards();
+                const topics = [...new Set(cards.map(card => card.topic))].sort();
+                
+                const filteredTopics = filterText 
+                    ? topics.filter(topic => topic.toLowerCase().includes(filterText.toLowerCase()))
+                    : topics;
+                
+                if (filteredTopics.length === 0) {
+                    dropdownEl.style.display = 'none';
+                    return;
+                }
+                
+                // Determine which input field to update based on dropdown element
+                const isAddDropdown = dropdownEl.id === 'addTopicDropdown';
+                const targetInput = isAddDropdown ? this.elements.addTopic : this.elements.editTopic;
+                
+                dropdownEl.innerHTML = '';
+                filteredTopics.forEach(topic => {
+                    const item = document.createElement('div');
+                    item.textContent = topic;
+                    item.style.cssText = 'padding: 12px 16px; color: white; cursor: pointer; font-size: 16px; transition: background 0.2s;';
+                    
+                    item.addEventListener('mouseenter', () => {
+                        item.style.background = 'rgba(255, 255, 255, 0.2)';
+                    });
+                    
+                    item.addEventListener('mouseleave', () => {
+                        item.style.background = 'transparent';
+                    });
+                    
+                    item.addEventListener('mousedown', () => {
+                        targetInput.value = topic;
+                        dropdownEl.style.display = 'none';
+                    });
+                    
+                    dropdownEl.appendChild(item);
+                });
+                
+                dropdownEl.style.display = 'block';
+            }
+
+            addCard() {
+                const idn = this.elements.addIdn.value.trim();
+                const eng = this.elements.addEng.value.trim();
+                const topic = this.elements.addTopic.value.trim();
+
+                if (!idn || !eng || !topic) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+
+                const newCard = {
+                    id: `custom_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                    topic,
+                    idn,
+                    eng
+                };
+
+                this.customVocab.push(newCard);
+                this.saveToStorage(STORAGE_KEYS.customVocab, this.customVocab);
+
+                this.elements.addIdn.value = '';
+                this.elements.addEng.value = '';
+                this.elements.addTopic.value = '';
+
+                this.populateTopicFilter();
+                this.updateStats();
+                
+                this.elements.addCardModalOverlay.classList.remove('active');
+                alert('Card added successfully!');
+            }
+
+            updateEditForm() {
+                if (!this.currentCard) return;
+                
+                this.elements.editIdn.value = this.currentCard.idn;
+                this.elements.editEng.value = this.currentCard.eng;
+                this.elements.editTopic.value = this.currentCard.topic;
+            }
+
+            saveEdit() {
+                if (!this.currentCard) return;
+
+                const idn = this.elements.editIdn.value.trim();
+                const eng = this.elements.editEng.value.trim();
+                const topic = this.elements.editTopic.value.trim();
+
+                if (!idn || !eng || !topic) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+
+                if (this.currentCard.id.startsWith('custom_')) {
+                    const index = this.customVocab.findIndex(c => c.id === this.currentCard.id);
+                    if (index !== -1) {
+                        this.customVocab[index] = {...this.customVocab[index], idn, eng, topic};
+                        this.saveToStorage(STORAGE_KEYS.customVocab, this.customVocab);
+                    }
+                } else {
+                    this.edits[this.currentCard.id] = {idn, eng, topic};
+                    this.saveToStorage(STORAGE_KEYS.edits, this.edits);
+                }
+
+                this.populateTopicFilter();
+                this.nextCard();
+                this.elements.editCardModalOverlay.classList.remove('active');
+                alert('Card updated successfully!');
+            }
+
+            resetEdit() {
+                if (!this.currentCard) return;
+
+                if (this.currentCard.id.startsWith('custom_')) {
+                    if (confirm('Delete this custom card?')) {
+                        this.customVocab = this.customVocab.filter(c => c.id !== this.currentCard.id);
+                        this.saveToStorage(STORAGE_KEYS.customVocab, this.customVocab);
+                        delete this.masteryState[this.currentCard.id];
+                        this.saveToStorage(STORAGE_KEYS.masteryState, this.masteryState);
+                        this.populateTopicFilter();
+                        this.updateStats();
+                        this.nextCard();
+                        this.elements.editCardModalOverlay.classList.remove('active');
+                    }
+                } else {
+                    delete this.edits[this.currentCard.id];
+                    this.saveToStorage(STORAGE_KEYS.edits, this.edits);
+                    this.nextCard();
+                    this.elements.editCardModalOverlay.classList.remove('active');
+                    alert('Card reset to original!');
+                }
+            }
+
+            updateStats() {
+                const cards = this.getFilteredCards();
+                const stats = {
+                    total: cards.length,
+                    unknown: 0,
+                    learning: 0,
+                    known: 0
+                };
+
+                cards.forEach(card => {
+                    const mastery = this.getMastery(card.id);
+                    if (mastery === 0) stats.unknown++;
+                    else if (mastery === 1) stats.learning++;
+                    else stats.known++;
+                });
+
+                this.elements.statTotal.textContent = stats.total;
+                this.elements.statUnknown.textContent = stats.unknown;
+                this.elements.statLearning.textContent = stats.learning;
+                this.elements.statKnown.textContent = stats.known;
+            }
+
+            showStatModal(stat) {
+                const cards = this.getFilteredCards();
+                let filteredCards = [];
+                let title = '';
+
+                if (stat === 'total') {
+                    filteredCards = cards;
+                    title = 'All Cards';
+                } else if (stat === 'unknown') {
+                    filteredCards = cards.filter(c => this.getMastery(c.id) === 0);
+                    title = 'Unknown Cards';
+                } else if (stat === 'learning') {
+                    filteredCards = cards.filter(c => this.getMastery(c.id) === 1);
+                    title = 'Learning Cards';
+                } else if (stat === 'known') {
+                    filteredCards = cards.filter(c => this.getMastery(c.id) >= 2);
+                    title = 'Known Cards';
+                }
+
+                this.elements.modalTitle.textContent = title;
+                this.elements.modalCardList.innerHTML = '';
+
+                filteredCards.forEach(card => {
+                    const item = document.createElement('div');
+                    item.className = 'card-list-item';
+                    item.innerHTML = `
+                        <div class="card-list-item-text">${card.idn} — ${card.eng}</div>
+                        <div class="card-list-item-topic">${card.topic}</div>
+                    `;
+                    item.addEventListener('click', () => {
+                        this.currentCard = card;
+                        this.isFlipped = false;
+                        this.displayCard();
+                        this.updateEditForm();
+                        this.elements.modalOverlay.classList.remove('active');
+                    });
+                    this.elements.modalCardList.appendChild(item);
+                });
+
+                this.elements.modalOverlay.classList.add('active');
+            }
+
+            exportData() {
+                const data = {
+                    customVocab: this.customVocab,
+                    masteryState: this.masteryState,
+                    edits: this.edits,
+                    exportDate: new Date().toISOString()
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bahasa-flashcards-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            importData(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        
+                        if (data.customVocab) {
+                            this.customVocab = data.customVocab;
+                            this.saveToStorage(STORAGE_KEYS.customVocab, this.customVocab);
+                        }
+                        
+                        if (data.masteryState) {
+                            this.masteryState = data.masteryState;
+                            this.saveToStorage(STORAGE_KEYS.masteryState, this.masteryState);
+                        }
+                        
+                        if (data.edits) {
+                            this.edits = data.edits;
+                            this.saveToStorage(STORAGE_KEYS.edits, this.edits);
+                        }
+
+                        this.populateTopicFilter();
+                        this.updateStats();
+                        this.nextCard();
+                        
+                        alert('Data imported successfully!');
+                    } catch (error) {
+                        alert('Error importing data: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            }
+        }
+
+        const app = new FlashcardApp();
+
+        // Register Service Worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered successfully:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
